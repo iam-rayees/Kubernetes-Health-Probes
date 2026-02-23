@@ -1,0 +1,65 @@
+ku create deployment app1 --image rayeez/kubegame:v2 --dry-run=client -o yaml
+echo '
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app1
+  name: app1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        app: app1
+    spec:
+      containers:
+        - image: rayeez/kubegame:v2
+          name: kubegame
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10' | ku apply -f -
+ku get pods
+ku exec -it app1-66f78b979-2jm4k -- bash
+ku exec -it app1-66f78b979-jnxhg -- bash
+echo '
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app1
+  name: app1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        app: app1
+    spec:
+      containers:
+        - image: rayeez/kubegame:v2
+          name: kubegame
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /index.html
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20' | ku apply -f -
+ku exec -it app1-5846c9b899-gkkt4 -- bash
+ku exec -it app1-5846c9b899-jmjzf -- bash
+ku exec -it app1-5846c9b899-xtmg7 -- bash
